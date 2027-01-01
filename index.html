@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sahara — Student Wellness Companion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root {
+    --paper: #EFF0EA;
+    --card: #FFFFFF;
+    --card-alt: #FBFBF7;
+    --border: #E1E2D7;
+    --border-strong: #DADBCF;
+    --ink: #232C24;
+    --muted: #5B6B5E;
+    --sage: #52796F;
+    --sage-dark: #1F3A2E;
+    --sage-fill: #E7EFE8;
+    --sage-pill: #CAD8CD;
+    --amber: #C98A2E;
+    --amber-fill: #FCF3E4;
+    --amber-border: #E7C486;
+    --amber-badge-bg: #F5E2BA;
+    --amber-badge-text: #7A5410;
+    --brick: #A83E2C;
+    --brick-fill: #FBEAE5;
+    --brick-border: #E3A793;
+    --brick-badge-bg: #F6D9D1;
+    --brick-badge-text: #7A2E1F;
+    --clay: #A66B3E;
+    --cream: #F5F3EC;
+    --font-serif: 'Fraunces', Georgia, serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --shadow-sm: 0 1px 2px rgba(31,58,46,0.07), 0 1px 1px rgba(31,58,46,0.04);
+    --shadow-md: 0 6px 16px rgba(31,58,46,0.09), 0 2px 5px rgba(31,58,46,0.05);
+    --shadow-lg: 0 16px 34px rgba(20,36,29,0.20), 0 4px 10px rgba(20,36,29,0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); }
+  body { font-family: var(--font-sans); color: var(--ink); }
+
+  .app { max-width: 880px; margin: 0 auto; padding: 24px 20px 44px; animation: appFadeIn .6s ease; }
+  @keyframes appFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 26px 26px 22px;
+    background: radial-gradient(circle at 12% 15%, rgba(255,255,255,0.10), transparent 42%),
+                linear-gradient(135deg, #1B3327 0%, #2C4A3B 48%, #4C7160 100%);
+    box-shadow: var(--shadow-lg); color: var(--cream); margin-bottom: 18px;
+  }
+  .hero-blob { position: absolute; border-radius: 50%; filter: blur(42px); opacity: 0.32; pointer-events: none; }
+  .hero-blob-1 { width: 190px; height: 190px; background: #C97B4A; top: -70px; right: -50px; }
+  .hero-blob-2 { width: 230px; height: 230px; background: #E7B15A; bottom: -90px; left: -60px; }
+  .hero-blob-3 { width: 150px; height: 150px; background: #A9DFC0; top: 30%; left: 58%; animation: blobPulse 8s ease-in-out infinite; }
+  @keyframes blobPulse { 0%, 100% { transform: scale(1); opacity: 0.32; } 50% { transform: scale(1.3); opacity: 0.22; } }
+
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; animation: markGlow 4s ease-in-out infinite; }
+  @keyframes markGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.28); } 50% { box-shadow: 0 0 0 9px rgba(255,255,255,0); } }
+  .brand h1 { font-family: var(--font-serif); font-weight: 700; font-size: 25px; margin: 0; letter-spacing: -0.01em; color: var(--cream); }
+  .brand p { margin: 0; font-size: 12.5px; color: rgba(245,243,236,0.72); }
+  .streak-pill { font-family: var(--font-mono); font-size: 12px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); color: var(--cream); padding: 6px 13px; border-radius: 20px; white-space: nowrap; }
+
+  .quote-banner { display: flex; align-items: flex-start; gap: 10px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 13px 15px; margin-top: 18px; position: relative; z-index: 1; }
+  .quote-banner .quote-emoji { font-size: 16px; flex-shrink: 0; }
+  .quote-text { font-family: var(--font-serif); font-size: 14px; font-style: italic; line-height: 1.55; color: var(--cream); margin: 0; }
+
+  /* ---------- Tabs ---------- */
+  .tabs { display: flex; gap: 6px; margin: 4px 0 20px; flex-wrap: wrap; border-bottom: 1px solid var(--border-strong); }
+  .tab { display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 8px 8px 0 0; font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer; border: none; background: transparent; border-bottom: 2px solid transparent; font-family: var(--font-sans); transition: color .15s ease, border-color .15s ease; }
+  .tab:hover { color: var(--sage-dark); }
+  .tab.active { color: var(--sage-dark); background: var(--card); border-bottom: 2px solid var(--sage); box-shadow: var(--shadow-sm); }
+  .tab-emoji { font-size: 14px; line-height: 1; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow-md); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: panelEnter .35s ease; }
+  @keyframes panelEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 720px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 560px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  h2.section-title { font-family: var(--font-serif); font-size: 18px; font-weight: 500; margin: 0 0 4px; }
+  h3.section-title-sm { font-family: var(--font-serif); font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+  p.section-sub { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+
+  .mood-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .mood-btn { flex: 1; min-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card-alt); cursor: pointer; color: var(--muted); font-family: var(--font-sans); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease; }
+  .mood-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .mood-btn.selected { border-color: var(--sage); background: var(--sage-fill); color: var(--sage-dark); animation: moodPop .25s ease; }
+  @keyframes moodPop { 0% { transform: scale(0.92); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .mood-btn span.mood-label { font-size: 12px; font-weight: 500; }
+  .mood-emoji { font-size: 26px; line-height: 1; }
+
+  .sleep-block { margin: 4px 0 18px; padding: 14px 16px; background: var(--card-alt); border: 1.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); }
+  .sleep-label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sleep-title { font-size: 13px; font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .sleep-value { font-family: var(--font-mono); font-size: 13px; color: var(--sage-dark); display: flex; align-items: center; gap: 6px; }
+  .sleep-emoji-big { font-size: 18px; }
+  .sleep-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+
+  input[type="range"]#sleepSlider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 4px; cursor: pointer; background: transparent; }
+  input[type="range"]#sleepSlider::-webkit-slider-runnable-track { height: 6px; border-radius: 4px; background: linear-gradient(to right, #A83E2C 0%, #A83E2C 32%, #52796F 44%, #52796F 66%, #C98A2E 80%, #C98A2E 100%); }
+  input[type="range"]#sleepSlider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 2.5px solid var(--sage-dark); margin-top: -6px; box-shadow: var(--shadow-sm); cursor: pointer; }
+  input[type="range"]#sleepSlider::-moz-range-track { height: 6px; border-radius: 4px; background: linear-gradient(to right, #A83E2C 0%, #A83E2C 32%, #52796F 44%, #52796F 66%, #C98A2E 80%, #C98A2E 100%); }
+  input[type="range"]#sleepSlider::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 2.5px solid var(--sage-dark); box-shadow: var(--shadow-sm); cursor: pointer; }
+
+  textarea { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: var(--font-sans); font-size: 14px; resize: vertical; min-height: 84px; background: var(--card-alt); color: var(--ink); }
+  textarea:focus, .mood-btn:focus-visible, .tab:focus-visible, button:focus-visible, input[type="range"]:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+
+  .error-text { color: var(--brick); font-size: 12.5px; margin-top: 8px; min-height: 16px; }
+
+  .live-flag-notice { display: none; background: var(--brick-fill); border: 1.5px solid var(--brick-border); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; line-height: 1.55; color: #5B2A20; margin-top: 8px; }
+  .live-flag-notice b { color: var(--brick); }
+  textarea.textarea-flagged { border-color: var(--brick) !important; background: var(--brick-fill) !important; }
+
+  .btn-primary { margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--paper); border: none; padding: 11px 20px; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); box-shadow: var(--shadow-sm); transition: transform .12s ease, box-shadow .12s ease; }
+  .btn-primary:hover { background: #1a211b; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+  .btn-secondary { background: var(--sage); color: #fff; border: none; padding: 9px 20px; border-radius: 9px; font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); transition: transform .12s ease; }
+  .btn-secondary:hover { background: #436a5f; transform: translateY(-1px); }
+
+  .result-card { margin-top: 20px; border-radius: 12px; padding: 18px 20px; border: 1.5px solid; animation: resultPop .35s ease; box-shadow: var(--shadow-sm); }
+  @keyframes resultPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .result-ok { background: var(--sage-fill); border-color: #B7CDB7; }
+  .result-medium { background: var(--amber-fill); border-color: var(--amber-border); }
+  .result-high { background: var(--brick-fill); border-color: var(--brick-border); }
+  .result-header { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 14.5px; margin-bottom: 6px; }
+  .score-mono { font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .cbt-line { font-size: 13.5px; line-height: 1.6; }
+  .crisis-box { margin-top: 12px; background: var(--card); border-radius: 8px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: #5B2A20; }
+  .crisis-box b { color: var(--brick); }
+
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.02em; }
+  .badge-high { background: var(--brick-badge-bg); color: var(--brick-badge-text); }
+  .badge-medium { background: var(--amber-badge-bg); color: var(--amber-badge-text); }
+
+  .queue-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 1px solid #EDEEE3; flex-wrap: wrap; animation: itemFade .3s ease; }
+  .queue-item:last-child { border-bottom: none; }
+  .queue-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .status-btn { font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--card-alt); cursor: pointer; color: var(--ink); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-sans); transition: transform .12s ease; }
+  .status-btn:hover { transform: translateY(-1px); }
+  @keyframes itemFade { from { opacity: 0; } to { opacity: 1; } }
+
+  .stat-card { background: var(--card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-sm); transition: transform .15s ease, box-shadow .15s ease; }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+  .period-toggle { display: flex; gap: 4px; background: var(--border); padding: 3px; border-radius: 20px; }
+  .period-btn { border: none; background: transparent; padding: 5px 14px; border-radius: 16px; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; font-family: var(--font-sans); }
+  .period-btn.active { background: var(--card); color: var(--sage-dark); box-shadow: var(--shadow-sm); }
+  .stat-num { font-family: var(--font-mono); font-size: 26px; font-weight: 500; color: var(--sage-dark); }
+  .stat-label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+  .footer-note { margin-top: 28px; font-size: 11.5px; color: #7A8079; line-height: 1.7; border-top: 1px solid var(--border-strong); padding-top: 14px; }
+  .footer-note b { color: var(--muted); }
+
+  .chart-wrap { width: 100%; overflow: hidden; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; animation: chartFade .5s ease; }
+  @keyframes chartFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .chart-wrap rect { transform-box: fill-box; transform-origin: bottom; animation: barGrow .5s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .chart-wrap circle { transform-box: fill-box; transform-origin: center; animation: dotPop .4s ease .25s backwards; }
+  @keyframes dotPop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  /* Consistency streak / badge card */
+  .streak-card { background: var(--card-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+  .badge-row { display: flex; align-items: center; gap: 12px; }
+  .badge-emoji-big { font-size: 30px; line-height: 1; flex-shrink: 0; }
+  .badge-name { font-size: 13.5px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .badge-progress-track { width: 100%; max-width: 260px; height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+  .badge-progress-fill { height: 100%; background: var(--sage); border-radius: 4px; transition: width .4s ease; }
+  .badge-progress-label { font-size: 11.5px; color: var(--muted); }
+
+  /* Floating Quick Calm button + modal */
+  .fab-calm { position: fixed; right: 20px; bottom: 20px; width: 54px; height: 54px; border-radius: 50%; background: var(--sage); color: #fff; border: none; font-size: 22px; box-shadow: var(--shadow-lg); cursor: pointer; z-index: 40; display: flex; align-items: center; justify-content: center; transition: transform .15s ease; animation: markGlow 4s ease-in-out infinite; }
+  .fab-calm:hover { transform: scale(1.08); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(20,36,29,0.55); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal-overlay.open { display: flex; animation: overlayFade .2s ease; }
+  @keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box { background: var(--card); border-radius: 18px; padding: 26px 24px; max-width: 320px; width: 100%; text-align: center; box-shadow: var(--shadow-lg); position: relative; animation: modalPop .25s ease; }
+  @keyframes modalPop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  .modal-close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 16px; cursor: pointer; color: var(--muted); }
+  .modal-box h3 { font-family: var(--font-serif); font-size: 17px; margin: 0 0 6px; }
+  .breath-circle { width: 116px; height: 116px; border-radius: 50%; background: var(--sage-fill); border: 2px solid var(--sage); display: flex; align-items: center; justify-content: center; margin: 6px auto 16px; transition: transform 4s ease-in-out; font-size: 12.5px; color: var(--sage-dark); font-weight: 500; text-align: center; padding: 8px; }
+  .breath-circle.inhale { transform: scale(1.35); }
+
+  /* CBT Toolkit */
+  .cbt-exercise-card { border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; background: var(--card-alt); box-shadow: var(--shadow-sm); }
+  .cbt-exercise-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; background: var(--card-alt); border: none; width: 100%; text-align: left; font-family: var(--font-sans); }
+  .cbt-exercise-icon { font-size: 22px; flex-shrink: 0; }
+  .cbt-exercise-title-wrap { flex: 1; }
+  .cbt-exercise-title { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .cbt-exercise-when { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cbt-exercise-chevron { font-size: 12px; color: var(--muted); transition: transform .2s ease; flex-shrink: 0; }
+  .cbt-exercise-card.expanded .cbt-exercise-chevron { transform: rotate(180deg); }
+  .cbt-exercise-body { display: none; padding: 4px 18px 18px 52px; }
+  .cbt-exercise-card.expanded .cbt-exercise-body { display: block; animation: panelEnter .3s ease; }
+  .cbt-exercise-steps { margin: 0; padding-left: 18px; }
+  .cbt-exercise-steps li { font-size: 13px; line-height: 1.7; color: var(--ink); margin-bottom: 4px; }
+  .cbt-done-btn { margin-top: 10px; font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--card); cursor: pointer; color: var(--ink); font-family: var(--font-sans); }
+  .cbt-done-btn.done { background: var(--sage-fill); border-color: var(--sage); color: var(--sage-dark); }
+  .cbt-toolkit-link { margin-top: 10px; }
+  .cbt-exercise-duration { display: inline-block; font-family: var(--font-mono); font-size: 11px; color: var(--sage-dark); background: var(--sage-pill); padding: 2px 9px; border-radius: 12px; margin-bottom: 10px; }
+  .cbt-exercise-caution { font-size: 12px; color: var(--amber-badge-text); background: var(--amber-fill); border: 1px solid var(--amber-border); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+
+  /* Kindness Wall */
+  .wall-input-block { margin-bottom: 18px; }
+  .wall-post { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: var(--card-alt); transition: transform .15s ease, box-shadow .15s ease; }
+  .wall-post:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .wall-post-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
+  .wall-post-text { font-size: 13.5px; line-height: 1.5; color: var(--ink); margin: 0; }
+  .like-btn { border: none; background: transparent; cursor: pointer; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; font-family: var(--font-sans); }
+  .wall-crisis-notice { margin-top: 10px; background: var(--brick-fill); border: 1.5px solid var(--brick-border); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: #5B2A20; }
+  .wall-crisis-notice b { color: var(--brick); }
+
+  /* Your Signals insight card */
+  .insight-card { background: var(--card-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-sm); }
+  .insight-title { font-family: var(--font-serif); font-size: 14.5px; font-weight: 500; margin-bottom: 8px; color: var(--ink); }
+  .insight-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  .insight-bar-label { width: 100px; flex-shrink: 0; }
+  .insight-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .insight-bar-fill { height: 100%; border-radius: 5px; transition: width .4s ease; }
+  .insight-bar-value { width: 26px; text-align: right; font-family: var(--font-mono); color: var(--ink); flex-shrink: 0; }
+
+  /* 60-second yes/no pulse check */
+  .quiz-block { margin: 4px 0 18px; padding: 14px 16px; background: var(--card-alt); border: 1.5px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); }
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .quiz-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .quiz-timer { font-family: var(--font-mono); font-size: 11.5px; color: var(--sage-dark); background: var(--sage-pill); padding: 3px 10px; border-radius: 14px; white-space: nowrap; }
+  .quiz-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .quiz-row:last-child { border-bottom: none; }
+  .quiz-question-text { font-size: 13px; color: var(--ink); flex: 1; min-width: 180px; }
+  .quiz-options { display: flex; gap: 6px; flex-shrink: 0; }
+  .quiz-opt { padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card); font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; font-family: var(--font-sans); transition: transform .1s ease, border-color .12s ease, background .12s ease, color .12s ease; }
+  .quiz-opt:hover { border-color: var(--sage); }
+  .quiz-opt.selected-yes { background: var(--sage-fill); border-color: var(--sage); color: var(--sage-dark); }
+  .quiz-opt.selected-no { background: #EFE7D8; border-color: var(--clay); color: #6B4A26; }
+  .quiz-progress { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+  .quiz-result { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--sage-fill); border: 1.5px solid #B7CDB7; font-size: 13px; color: var(--sage-dark); line-height: 1.55; }
+  .quiz-result .quiz-result-mood { font-weight: 600; }
+
+  /* Voice journaling */
+  .voice-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .voice-btn { display: inline-flex; align-items: center; gap: 7px; background: var(--card-alt); border: 1.5px solid var(--border); color: var(--ink); padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); transition: border-color .15s ease, background .15s ease, transform .12s ease; }
+  .voice-btn:hover { border-color: var(--sage); transform: translateY(-1px); }
+  .voice-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .voice-btn.recording { background: var(--brick-fill); border-color: var(--brick-border); color: var(--brick-badge-text); }
+  .voice-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brick); display: inline-block; }
+  .voice-btn.recording .voice-dot { animation: voicePulse 1s ease-in-out infinite; }
+  @keyframes voicePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+  .voice-status { font-size: 12px; color: var(--muted); }
+
+  /* Confetti */
+  .confetti-piece { position: fixed; font-size: 18px; pointer-events: none; z-index: 60; animation: confettiFly .9s ease-out forwards; }
+  @keyframes confettiFly { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+    <div class="header">
+      <div class="brand">
+        <div class="brand-mark">🌱</div>
+        <div>
+          <h1>Sahara</h1>
+          <p>Student wellness companion — private check-ins, real support when it matters</p>
+        </div>
+      </div>
+      <div class="streak-pill" id="streakPill">No active streak</div>
+    </div>
+    <div class="quote-banner" id="quoteBanner"></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="checkin">
+      <span class="tab-emoji">📝</span> Check in
+    </button>
+    <button class="tab" data-tab="trends">
+      <span class="tab-emoji">📈</span> My trends
+    </button>
+    <button class="tab" data-tab="sleep">
+      <span class="tab-emoji">😴</span> Sleep
+    </button>
+    <button class="tab" data-tab="cbt">
+      <span class="tab-emoji">🧠</span> CBT &amp; Yoga
+    </button>
+    <button class="tab" data-tab="wall">
+      <span class="tab-emoji">💌</span> Kindness Wall
+    </button>
+    <button class="tab" data-tab="queue">
+      <span class="tab-emoji">🧑‍⚕️</span> Counselor queue
+    </button>
+    <button class="tab" data-tab="admin">
+      <span class="tab-emoji">🏫</span> Admin view
+    </button>
+  </nav>
+
+  <!-- CHECK-IN -->
+  <section class="tab-panel active card" id="tab-checkin">
+    <h2 class="section-title">How's today going? 👋</h2>
+    <p class="section-sub">Pick a mood, log last night's sleep, and add a line about why — this stays private to you.</p>
+
+    <div class="streak-card" id="badgeCard"></div>
+
+    <div class="mood-grid" id="moodGrid"></div>
+
+    <div class="quiz-block" id="quizBlock">
+      <div class="quiz-header">
+        <div class="quiz-title">⚡ 60-second pulse check</div>
+        <div class="quiz-timer" id="quizTimer">Tap a question to begin</div>
+      </div>
+      <p class="section-sub" style="margin-bottom:10px;">15 quick yes/no questions — not a diagnosis, just another signal for your wellness score. No rush if it takes longer.</p>
+      <div id="quizQuestions"></div>
+      <button type="button" class="btn-secondary" id="quizSubmitBtn" style="margin-top:8px;">Submit pulse check</button>
+      <div id="quizResult"></div>
+    </div>
+
+    <div class="sleep-block">
+      <div class="sleep-label-row">
+        <div class="sleep-title">😴 Hours of sleep last night</div>
+        <div class="sleep-value" id="sleepValue"><span class="sleep-emoji-big">🙂</span> 7.0 h</div>
+      </div>
+      <input type="range" id="sleepSlider" min="0" max="12" step="0.5" value="7" />
+      <div class="sleep-scale"><span>0h</span><span>3h</span><span>6h</span><span>9h</span><span>12h</span></div>
+    </div>
+
+    <div class="voice-row">
+      <button type="button" class="voice-btn" id="voiceBtn"><span class="voice-mic">🎙️</span> Record voice journal</button>
+      <span class="voice-status" id="voiceStatus"></span>
+    </div>
+    <textarea id="checkinText" placeholder="What's on your mind today? Type here, or use the mic above."></textarea>
+    <div class="live-flag-notice" id="checkinFlagNotice"></div>
+    <div class="error-text" id="checkinError"></div>
+
+    <button class="btn-primary" id="submitBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+      Log check-in
+    </button>
+
+    <div id="resultCard"></div>
+  </section>
+
+  <!-- TRENDS -->
+  <section class="tab-panel card" id="tab-trends">
+    <h2 class="section-title">Your wellness trend 📈</h2>
+    <p class="section-sub">Private to you — only aggregate, anonymized signals ever leave this view.</p>
+    <div class="dashboard-grid">
+      <div>
+        <div class="chart-wrap" id="areaChartWrap"></div>
+        <div class="grid-3" style="margin-top:18px;">
+          <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total check-ins</div></div>
+          <div class="stat-card"><div class="stat-num" id="statLatest">—</div><div class="stat-label">Latest score</div></div>
+          <div class="stat-card"><div class="stat-num" id="statStreak">0</div><div class="stat-label">Consecutive low days</div></div>
+        </div>
+      </div>
+      <div class="insight-card" id="insightCard"></div>
+    </div>
+  </section>
+
+  <!-- SLEEP -->
+  <section class="tab-panel card" id="tab-sleep">
+    <h2 class="section-title">Sleep tracker 😴</h2>
+    <p class="section-sub">Logged with every check-in — poor sleep quietly feeds into your wellness score too.</p>
+    <div class="chart-wrap" id="sleepChartWrap"></div>
+    <div class="grid-3" style="margin-top:18px;">
+      <div class="stat-card"><div class="stat-num" id="statAvgSleep">0h</div><div class="stat-label">Average sleep</div></div>
+      <div class="stat-card"><div class="stat-num" id="statLastSleep">—</div><div class="stat-label">Last night</div></div>
+      <div class="stat-card"><div class="stat-num" id="statShortStreak">0</div><div class="stat-label">Nights under 6h in a row</div></div>
+    </div>
+  </section>
+
+  <!-- CBT TOOLKIT -->
+  <section class="tab-panel card" id="tab-cbt">
+    <h2 class="section-title">Wellness Toolkit 🧠</h2>
+    <p class="section-sub">Short, guided self-help techniques. Non-diagnostic — a companion to professional care, not a replacement for it.</p>
+
+    <h3 class="section-title-sm">CBT Exercises</h3>
+    <div id="cbtExerciseList"></div>
+
+    <h3 class="section-title-sm" style="margin-top:26px;">Yoga &amp; Stretches 🧘</h3>
+    <p class="section-sub" style="margin-bottom:14px;">Gentle poses for stress relief — stop if anything hurts, and skip poses that don't feel right for your body.</p>
+    <div id="yogaAsanaList"></div>
+  </section>
+
+  <!-- KINDNESS WALL -->
+  <section class="tab-panel card" id="tab-wall">
+    <h2 class="section-title">Kindness Wall 💌</h2>
+    <p class="section-sub">Anonymous peer encouragement — posts are never tied to your identity. Anything flagged as a crisis is redirected to real support instead of posted publicly.</p>
+    <div class="wall-input-block">
+      <textarea id="wallText" placeholder="Leave something kind for a stranger having a hard week…"></textarea>
+      <div class="error-text" id="wallNotice"></div>
+      <button class="btn-primary" id="wallSubmitBtn" style="margin-top:6px;">💌 Post anonymously</button>
+    </div>
+    <div id="wallList"></div>
+  </section>
+
+  <!-- QUEUE -->
+  <section class="tab-panel card" id="tab-queue">
+    <h2 class="section-title">Counselor queue 🧑‍⚕️</h2>
+    <p class="section-sub">Auto-routed from the escalation engine — student identity shown only as an anonymized tag.</p>
+    <div id="queueList"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="tab-panel card" id="tab-admin">
+    <h2 class="section-title">Institution analytics 🏫</h2>
+    <p class="section-sub">Aggregated across the cohort — no individual student data is ever shown here.</p>
+    <div class="dashboard-grid">
+      <div>
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div class="stat-card"><div class="stat-num">48</div><div class="stat-label">Active students</div></div>
+          <div class="stat-card"><div class="stat-num" id="statFlagged">0</div><div class="stat-label" id="statFlaggedLabel">Flagged this week</div></div>
+          <div class="stat-card"><div class="stat-num" id="statCohortAvg">0</div><div class="stat-label">Avg cohort score</div></div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 class="section-title-sm" style="margin:0;" id="cohortTrendTitle">Weekly trend</h3>
+          <div class="period-toggle" id="periodToggle">
+            <button type="button" class="period-btn active" data-period="weekly">Weekly</button>
+            <button type="button" class="period-btn" data-period="monthly">Monthly</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="barChartWrap"></div>
+      </div>
+      <div>
+        <h3 class="section-title-sm">Day-of-week pulse 🗓️</h3>
+        <p class="section-sub" style="margin-bottom:10px;">Where cohort-wide mood tends to dip.</p>
+        <div class="chart-wrap" id="weekdayChartWrap"></div>
+        <p class="cbt-line" id="weekdayCallout" style="margin-top:10px;"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <b>Prototype — Internal Hackathon 2026, PS-01.</b> Non-diagnostic AI support only; not a substitute for professional mental health care.
+    Crisis support: KIRAN — 1800-599-0019 · Tele MANAS — 14416.
+  </div>
+</div>
+
+<button class="fab-calm" id="fabCalm" title="Quick Calm — guided breathing">🌬️</button>
+<div class="modal-overlay" id="calmModalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="calmModalClose">✕</button>
+    <h3>Quick Calm 🌬️</h3>
+    <p class="section-sub" style="margin-bottom:4px;">30 seconds of guided box breathing.</p>
+    <div class="breath-circle" id="breathCircle"><span id="breathLabel">Ready</span></div>
+    <button type="button" class="btn-secondary" id="breathStartBtn">Start</button>
+  </div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   Sentiment + scoring engine (lightweight lexicon model — the MVP
+   detect-to-escalate pipeline is the point, not a heavyweight model)
+----------------------------------------------------------------*/
+
+const POS_WORDS = {
+  happy:2, great:2, good:1, calm:2, relieved:2, confident:2, excited:2,
+  proud:2, supported:2, motivated:2, hopeful:2, grateful:2, energized:2,
+  better:1, fine:1, okay:1, peaceful:2, thankful:2, accomplished:2,
+  focused:1, relaxed:2, loved:2, connected:2, rested:1, productive:1,
+  optimistic:2, manageable:1, fun:2, enjoyed:2, "well-rested":2, win:2,
+};
+
+const NEG_WORDS = {
+  stressed:-2, sad:-2, anxious:-2, tired:-1, lonely:-2, hopeless:-3,
+  overwhelmed:-2, failed:-2, worthless:-3, exhausted:-2, worried:-2,
+  scared:-2, angry:-1, frustrated:-1, empty:-2, numb:-2, panicking:-2,
+  crying:-2, hurt:-2, broken:-2, drained:-2, isolated:-2, useless:-3,
+  ashamed:-2, guilty:-1, behind:-1, pressure:-1, dread:-2, alone:-2,
+  restless:-1, low:-1,
+};
+
+const CRISIS_PHRASES = [
+  "suicide", "suicidal", "kill myself", "kill", "murder", "end my life", "end it all",
+  "want to die", "no reason to live", "cant go on", "can't go on", "self harm",
+  "self-harm", "hurt myself", "hurt someone", "better off dead", "give up on life",
+  "overdose", "cutting myself",
+];
+
+function analyzeSentiment(text) {
+  const words = text.toLowerCase().replace(/[^a-z\s'-]/g, " ").split(/\s+/).filter(Boolean);
+  let sum = 0, matches = 0;
+  words.forEach((w) => {
+    if (POS_WORDS[w] != null) { sum += POS_WORDS[w]; matches++; }
+    if (NEG_WORDS[w] != null) { sum += NEG_WORDS[w]; matches++; }
+  });
+  if (matches === 0) return 50;
+  const avg = sum / matches;
+  return Math.max(0, Math.min(100, Math.round(50 + avg * 18)));
+}
+
+function detectCrisis(text) {
+  const lower = text.toLowerCase().replace(/[^a-z\s'-]/g, " ");
+  return CRISIS_PHRASES.some((p) => lower.includes(p));
+}
+
+/* Live, as-you-type crisis check on the journal box itself — gives
+   immediate visual feedback before the student even submits. The
+   actual escalation into the counselor queue still happens at
+   submit time (see submitCheckin), this is just an early preview. */
+function checkLiveCrisisFlag() {
+  const textEl = document.getElementById("checkinText");
+  const notice = document.getElementById("checkinFlagNotice");
+  const flagged = detectCrisis(textEl.value);
+  textEl.classList.toggle("textarea-flagged", flagged);
+  if (flagged) {
+    notice.innerHTML = "🚩 <b>This entry looks like it may need extra support.</b> Submitting will notify a counselor — if things feel urgent right now, KIRAN (1800-599-0019) or Tele MANAS (14416) are available 24x7.";
+    notice.style.display = "block";
+  } else {
+    notice.style.display = "none";
+    notice.innerHTML = "";
+  }
+}
+
+function sleepScoreFromHours(h) {
+  const dist = Math.max(0, 7 - h, h - 9);
+  return Math.max(0, Math.min(100, Math.round(100 - dist * 18)));
+}
+
+function sleepEmoji(h) {
+  if (h < 4) return "😩";
+  if (h < 6) return "😪";
+  if (h < 7) return "😐";
+  if (h <= 9) return "🙂";
+  return "😴";
+}
+
+/* Wellness score now blends four signals: mood tap (25%), text
+   sentiment (40% — still the strongest single signal), sleep (15%),
+   and the 60-second yes/no pulse check (20%). */
+function computeWellness(moodValue, sentiment, sleepScore, quizScore) {
+  const moodScaled = ((moodValue - 1) / 4) * 100;
+  const q = quizScore == null ? 50 : quizScore;
+  return Math.round(0.25 * moodScaled + 0.4 * sentiment + 0.15 * sleepScore + 0.2 * q);
+}
+
+function buildEntry(day, moodValue, text, sleepHours, quizScore) {
+  const sentiment = analyzeSentiment(text);
+  const sleepScore = sleepScoreFromHours(sleepHours);
+  const wellness = computeWellness(moodValue, sentiment, sleepScore, quizScore);
+  return { id: day, day: "Day " + day, mood: moodValue, text, sentiment, sleepHours, sleepScore, quizScore, wellness, crisis: detectCrisis(text) };
+}
+
+/* ---------------------------------------------------------------
+   60-second yes/no pulse check — a quick supplementary signal.
+   Each question has a "positive" answer; the score is simply the
+   share of answers that came out positive, 0-100. Framed clearly
+   as non-diagnostic — it's one more input, not an assessment.
+----------------------------------------------------------------*/
+
+const QUIZ_QUESTIONS = [
+  { id: "q1", text: "Did you sleep well last night?", positiveAnswer: "yes" },
+  { id: "q2", text: "Do you feel like you have too much to do today?", positiveAnswer: "no" },
+  { id: "q3", text: "Have you felt anxious or on edge today?", positiveAnswer: "no" },
+  { id: "q4", text: "Did you eat regular meals today?", positiveAnswer: "yes" },
+  { id: "q5", text: "Have you talked to a friend or family member today?", positiveAnswer: "yes" },
+  { id: "q6", text: "Do you feel like things are piling up and you can't keep up?", positiveAnswer: "no" },
+  { id: "q7", text: "Are you looking forward to something this week?", positiveAnswer: "yes" },
+  { id: "q8", text: "Have you felt irritable or easily frustrated today?", positiveAnswer: "no" },
+  { id: "q9", text: "Did you find it hard to concentrate today?", positiveAnswer: "no" },
+  { id: "q10", text: "Have you taken any breaks or downtime today?", positiveAnswer: "yes" },
+  { id: "q11", text: "Do you feel supported by people around you right now?", positiveAnswer: "yes" },
+  { id: "q12", text: "Have you felt physically tense (headache, tight chest, etc.) today?", positiveAnswer: "no" },
+  { id: "q13", text: "Did you get any physical activity or movement today?", positiveAnswer: "yes" },
+  { id: "q14", text: "Have you been avoiding tasks or putting things off today?", positiveAnswer: "no" },
+  { id: "q15", text: "Overall, did today feel like a manageable day?", positiveAnswer: "yes" },
+];
+
+let quizAnswers = {};
+let quizStarted = false;
+let quizSecondsLeft = 60;
+let quizTimerInterval = null;
+
+function renderQuizQuestions() {
+  const el = document.getElementById("quizQuestions");
+  el.innerHTML = QUIZ_QUESTIONS.map((q) => {
+    const ans = quizAnswers[q.id];
+    return '<div class="quiz-row" data-qid="' + q.id + '">' +
+      '<div class="quiz-question-text">' + q.text + '</div>' +
+      '<div class="quiz-options">' +
+      '<button type="button" class="quiz-opt' + (ans === "yes" ? " selected-yes" : "") + '" data-answer="yes">Yes</button>' +
+      '<button type="button" class="quiz-opt' + (ans === "no" ? " selected-no" : "") + '" data-answer="no">No</button>' +
+      '</div></div>';
+  }).join("") + '<div class="quiz-progress" id="quizProgress"></div>';
+
+  el.querySelectorAll(".quiz-row").forEach((row) => {
+    const qid = row.dataset.qid;
+    row.querySelectorAll(".quiz-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!quizStarted) startQuizTimer();
+        quizAnswers[qid] = btn.dataset.answer;
+        renderQuizQuestions();
+        const resultEl = document.getElementById("quizResult");
+        if (resultEl) resultEl.innerHTML = "";
+      });
+    });
+  });
+  updateQuizProgress();
+}
+
+function updateQuizProgress() {
+  const progressEl = document.getElementById("quizProgress");
+  if (!progressEl) return;
+  const answered = Object.keys(quizAnswers).length;
+  const total = QUIZ_QUESTIONS.length;
+  progressEl.textContent = answered + " / " + total + " answered";
+  if (answered === total && quizTimerInterval) {
+    clearInterval(quizTimerInterval);
+    quizTimerInterval = null;
+    const took = 60 - quizSecondsLeft;
+    document.getElementById("quizTimer").textContent = quizSecondsLeft > 0 ? "✅ Done in " + took + "s" : "✅ All done";
+  }
+}
+
+function startQuizTimer() {
+  quizStarted = true;
+  quizSecondsLeft = 60;
+  const timerEl = document.getElementById("quizTimer");
+  timerEl.textContent = "⏱ 1:00 left";
+  quizTimerInterval = setInterval(() => {
+    quizSecondsLeft--;
+    if (quizSecondsLeft <= 0) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+      timerEl.textContent = "No rush — finish whenever you're ready";
+      return;
+    }
+    const m = Math.floor(quizSecondsLeft / 60);
+    const s = quizSecondsLeft % 60;
+    timerEl.textContent = "⏱ " + m + ":" + String(s).padStart(2, "0") + " left";
+  }, 1000);
+}
+
+function computeQuizScore() {
+  const answeredCount = Object.keys(quizAnswers).length;
+  if (answeredCount === 0) return null;
+  const matches = QUIZ_QUESTIONS.filter((q) => quizAnswers[q.id] === q.positiveAnswer).length;
+  return Math.round((matches / QUIZ_QUESTIONS.length) * 100);
+}
+
+function isQuizComplete() {
+  return Object.keys(quizAnswers).length === QUIZ_QUESTIONS.length;
+}
+
+function moodFromQuizScore(score) {
+  if (score <= 20) return { value: 1, label: "Struggling", emoji: "😢" };
+  if (score <= 40) return { value: 2, label: "Low", emoji: "😔" };
+  if (score <= 60) return { value: 3, label: "Okay", emoji: "😐" };
+  if (score <= 80) return { value: 4, label: "Good", emoji: "🙂" };
+  return { value: 5, label: "Great", emoji: "😄" };
+}
+
+function submitQuiz() {
+  const resultEl = document.getElementById("quizResult");
+  if (!isQuizComplete()) {
+    resultEl.innerHTML = '<div class="error-text" style="margin-top:0;">Answer all ' + QUIZ_QUESTIONS.length + ' questions first.</div>';
+    return;
+  }
+  const score = computeQuizScore();
+  const mood = moodFromQuizScore(score);
+  selectedMood = mood.value;
+  renderMoodGrid();
+  resultEl.innerHTML =
+    '<div class="quiz-result">Based on your answers, your overall mood today looks like <span class="quiz-result-mood">' +
+    mood.emoji + ' ' + mood.label + '</span> (' + score + '/100). We\'ve set the mood above to match — tap a different one above if it doesn\'t feel right.</div>';
+}
+
+function resetQuiz() {
+  quizAnswers = {};
+  quizStarted = false;
+  quizSecondsLeft = 60;
+  if (quizTimerInterval) clearInterval(quizTimerInterval);
+  quizTimerInterval = null;
+  const timerEl = document.getElementById("quizTimer");
+  if (timerEl) timerEl.textContent = "Tap a question to begin";
+  const resultEl = document.getElementById("quizResult");
+  if (resultEl) resultEl.innerHTML = "";
+  renderQuizQuestions();
+}
+
+const MOODS = [
+  { value: 1, label: "Struggling" },
+  { value: 2, label: "Low" },
+  { value: 3, label: "Okay" },
+  { value: 4, label: "Good" },
+  { value: 5, label: "Great" },
+];
+
+const MOOD_EMOJI = { 1: "😢", 2: "😔", 3: "😐", 4: "🙂", 5: "😄" };
+
+const CBT_LOW = [
+  "Try box breathing: inhale 4s, hold 4s, exhale 4s, hold 4s. Repeat 4 times.",
+  "Ground yourself: name 5 things you see, 4 you hear, 3 you can touch.",
+  "Step away for 5 minutes — walk to a window and just look outside.",
+];
+const CBT_MID = [
+  "Write one sentence about something that went okay today.",
+  "Take a 10-minute walk before your next task.",
+  "Text one friend just to say hi — no agenda needed.",
+];
+const CBT_HIGH = [
+  "Nice — note what helped today so you can repeat it tomorrow.",
+  "Keep the streak going: same sleep time tonight as last night.",
+];
+
+function pickCBT(moodValue) {
+  const pool = moodValue <= 2 ? CBT_LOW : moodValue === 3 ? CBT_MID : CBT_HIGH;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* ---------------------------------------------------------------
+   CBT Toolkit — short, guided self-help exercises based on standard
+   cognitive behavioral therapy techniques (thought records, grounding,
+   behavioral activation, worry postponement, gratitude logs, and
+   progressive muscle relaxation are all well-established, publicly
+   documented CBT self-help techniques). Presented as non-diagnostic,
+   companion tools — never as a substitute for professional care.
+----------------------------------------------------------------*/
+
+const CBT_EXERCISES = [
+  {
+    id: "reframe",
+    icon: "🔄",
+    title: "Thought Reframe",
+    when: "For a repetitive negative or self-critical thought",
+    steps: [
+      "Write down the thought that's bothering you, exactly as it came to you.",
+      "Rate how much you believe it right now, from 0-100%.",
+      "List one piece of evidence that supports this thought.",
+      "List one piece of evidence against it.",
+      "Write a more balanced version of the thought.",
+      "Re-rate how much you believe the original thought now.",
+    ],
+  },
+  {
+    id: "grounding",
+    icon: "🌿",
+    title: "5-4-3-2-1 Grounding",
+    when: "For anxious, panicky, or on-edge moments",
+    steps: [
+      "Name 5 things you can see around you right now.",
+      "Name 4 things you can physically feel (chair, clothing, floor).",
+      "Name 3 things you can hear right now.",
+      "Name 2 things you can smell, or like the smell of.",
+      "Name 1 thing you can taste, or one thing you're grateful for.",
+    ],
+  },
+  {
+    id: "onestep",
+    icon: "🌱",
+    title: "One Small Step",
+    when: "For low motivation or when everything feels like too much",
+    steps: [
+      "Pick ONE task you've been avoiding — make it tiny (\"open the laptop\", not \"finish the assignment\").",
+      "Set a timer for just 10 minutes.",
+      "Do only that one small piece — no pressure to finish anything.",
+      "When the timer ends, decide: keep going, or stop and feel good that you started.",
+    ],
+  },
+  {
+    id: "worrytime",
+    icon: "⏳",
+    title: "Worry Postponement",
+    when: "For racing thoughts you can't switch off",
+    steps: [
+      "Notice the worry and name it in one sentence.",
+      "Tell yourself: \"Not now — I'll think about this at a set time later.\"",
+      "Write the worry down somewhere so you don't lose it.",
+      "Gently bring your attention back to what you were doing.",
+      "At your scheduled time, revisit the list — most worries feel smaller by then.",
+    ],
+  },
+  {
+    id: "goodthings",
+    icon: "✨",
+    title: "Three Good Things",
+    when: "For low mood, or to end the day on a better note",
+    steps: [
+      "Write down three things — big or small — that went okay today.",
+      "For each one, write one sentence on why it happened.",
+      "Notice: even hard days usually have at least one good moment in them.",
+    ],
+  },
+  {
+    id: "pmr",
+    icon: "💆",
+    title: "Progressive Muscle Relaxation",
+    when: "For physical tension and restlessness",
+    steps: [
+      "Sit or lie down somewhere comfortable.",
+      "Clench your fists tightly for 5 seconds, then release — notice the difference.",
+      "Repeat with your shoulders: scrunch up to your ears, then drop.",
+      "Repeat with your face: scrunch tight, then relax completely.",
+      "Repeat with your legs: tense, then let go.",
+      "Take three slow breaths, noticing how your body feels now.",
+    ],
+  },
+];
+
+let expandedExercises = new Set();
+let completedExercises = new Set();
+
+function renderCbtToolkit() {
+  const el = document.getElementById("cbtExerciseList");
+  el.innerHTML = CBT_EXERCISES.map((ex) => {
+    const isOpen = expandedExercises.has(ex.id);
+    const isDone = completedExercises.has(ex.id);
+    return '<div class="cbt-exercise-card' + (isOpen ? " expanded" : "") + '" data-exercise-id="' + ex.id + '">' +
+      '<button type="button" class="cbt-exercise-header" data-toggle-exercise="' + ex.id + '">' +
+      '<span class="cbt-exercise-icon">' + ex.icon + '</span>' +
+      '<span class="cbt-exercise-title-wrap">' +
+      '<span class="cbt-exercise-title">' + ex.title + (isDone ? ' <span class="badge badge-medium">done today</span>' : "") + '</span>' +
+      '<span class="cbt-exercise-when">' + ex.when + '</span>' +
+      '</span>' +
+      '<span class="cbt-exercise-chevron">▾</span>' +
+      '</button>' +
+      '<div class="cbt-exercise-body">' +
+      '<ol class="cbt-exercise-steps">' + ex.steps.map((s) => "<li>" + s + "</li>").join("") + '</ol>' +
+      '<button type="button" class="cbt-done-btn' + (isDone ? " done" : "") + '" data-done-exercise="' + ex.id + '">' + (isDone ? "✅ Marked as done" : "Mark as done") + '</button>' +
+      '</div></div>';
+  }).join("");
+
+  el.querySelectorAll("[data-toggle-exercise]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.toggleExercise;
+      if (expandedExercises.has(id)) expandedExercises.delete(id); else expandedExercises.add(id);
+      renderCbtToolkit();
+    });
+  });
+  el.querySelectorAll("[data-done-exercise]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.doneExercise;
+      if (completedExercises.has(id)) completedExercises.delete(id); else completedExercises.add(id);
+      renderCbtToolkit();
+      expandedExercises.add(id);
+      renderCbtToolkit();
+    });
+  });
+}
+
+function recommendExerciseForMood(moodValue) {
+  if (moodValue <= 2) return CBT_EXERCISES.find((e) => e.id === "onestep");
+  if (moodValue === 3) return CBT_EXERCISES.find((e) => e.id === "grounding");
+  return CBT_EXERCISES.find((e) => e.id === "goodthings");
+}
+
+function goToExercise(id) {
+  switchTab("cbt");
+  expandedExercises.add(id);
+  renderCbtToolkit();
+  setTimeout(() => {
+    const target = document.querySelector('[data-exercise-id="' + id + '"]');
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 60);
+}
+
+/* ---------------------------------------------------------------
+   Yoga & Stretches — a handful of beginner-safe, commonly taught
+   poses for stress relief between classes or before sleep. General
+   wellness stretching guidance, not a substitute for instruction
+   from a qualified yoga teacher if you're new to these poses.
+----------------------------------------------------------------*/
+
+const YOGA_ASANAS = [
+  {
+    id: "balasana",
+    icon: "🧎",
+    title: "Balasana (Child's Pose)",
+    when: "A gentle full-body reset when you feel overwhelmed",
+    duration: "Hold 30-60 sec",
+    steps: [
+      "Kneel on the floor with big toes touching and knees hip-width apart.",
+      "Sit back onto your heels and fold forward, arms extended in front of you.",
+      "Rest your forehead gently on the floor or a cushion.",
+      "Let your shoulders soften with each exhale.",
+      "Breathe slowly for 30-60 seconds.",
+    ],
+    caution: "Modify or skip if you have a knee injury.",
+  },
+  {
+    id: "catcow",
+    icon: "🐈",
+    title: "Marjaryasana-Bitilasana (Cat-Cow)",
+    when: "Releases tension in the back and neck after long study sessions",
+    duration: "5-8 slow rounds",
+    steps: [
+      "Come onto hands and knees, wrists under shoulders, knees under hips.",
+      "Inhale: drop your belly, lift your chest and tailbone (Cow).",
+      "Exhale: round your spine, tuck your chin and tailbone (Cat).",
+      "Move slowly between the two, syncing breath with movement.",
+      "Repeat for 5-8 rounds.",
+    ],
+  },
+  {
+    id: "legsupwall",
+    icon: "🦵",
+    title: "Viparita Karani (Legs-Up-the-Wall)",
+    when: "Deeply calming — great before sleep or after a stressful day",
+    duration: "3-5 minutes",
+    steps: [
+      "Sit sideways next to a wall, then swing your legs up as you lie back.",
+      "Scoot your hips close to the wall, legs resting straight up against it.",
+      "Let your arms rest open at your sides, palms up.",
+      "Close your eyes and breathe slowly for 3-5 minutes.",
+    ],
+    caution: "Skip if you have a serious eye condition (e.g. glaucoma) or if it strains your lower back.",
+  },
+  {
+    id: "downdog",
+    icon: "🐕",
+    title: "Adho Mukha Svanasana (Downward Dog)",
+    when: "An energizing full-body stretch to shake off restlessness",
+    duration: "Hold 20-30 sec",
+    steps: [
+      "Start on hands and knees, then tuck your toes and lift your hips up and back.",
+      "Straighten your legs as much as is comfortable, forming an inverted V shape.",
+      "Press your hands into the floor and let your head hang relaxed.",
+      "Gently pedal your feet to release tight calves.",
+      "Hold for 20-30 seconds, breathing steadily.",
+    ],
+    caution: "Skip if you have wrist/shoulder pain or high blood pressure.",
+  },
+  {
+    id: "sukhasana",
+    icon: "🧘",
+    title: "Sukhasana (Easy Pose) + Breathing",
+    when: "A simple seated posture for a few minutes of quiet breathing",
+    duration: "1-3 minutes",
+    steps: [
+      "Sit cross-legged on the floor or a cushion, spine tall but relaxed.",
+      "Rest your hands on your knees, palms up or down.",
+      "Close your eyes and inhale slowly through your nose for 4 counts.",
+      "Exhale slowly for 6 counts.",
+      "Continue for 1-3 minutes, letting your shoulders drop with each exhale.",
+    ],
+  },
+  {
+    id: "shavasana",
+    icon: "🌙",
+    title: "Shavasana (Corpse Pose)",
+    when: "Final relaxation — a good way to end any stress-relief routine",
+    duration: "3-5 minutes",
+    steps: [
+      "Lie flat on your back, legs relaxed and slightly apart, arms by your sides, palms up.",
+      "Close your eyes and let your whole body feel heavy.",
+      "Scan from your toes to your head, releasing tension in each area.",
+      "Breathe naturally and stay here for 3-5 minutes.",
+      "Slowly wiggle your fingers and toes before gently opening your eyes.",
+    ],
+  },
+];
+
+let expandedYoga = new Set();
+let completedYoga = new Set();
+
+function renderYogaAsanas() {
+  const el = document.getElementById("yogaAsanaList");
+  el.innerHTML = YOGA_ASANAS.map((y) => {
+    const isOpen = expandedYoga.has(y.id);
+    const isDone = completedYoga.has(y.id);
+    return '<div class="cbt-exercise-card' + (isOpen ? " expanded" : "") + '" data-yoga-id="' + y.id + '">' +
+      '<button type="button" class="cbt-exercise-header" data-toggle-yoga="' + y.id + '">' +
+      '<span class="cbt-exercise-icon">' + y.icon + '</span>' +
+      '<span class="cbt-exercise-title-wrap">' +
+      '<span class="cbt-exercise-title">' + y.title + (isDone ? ' <span class="badge badge-medium">done today</span>' : "") + '</span>' +
+      '<span class="cbt-exercise-when">' + y.when + '</span>' +
+      '</span>' +
+      '<span class="cbt-exercise-chevron">▾</span>' +
+      '</button>' +
+      '<div class="cbt-exercise-body">' +
+      '<span class="cbt-exercise-duration">' + y.duration + '</span>' +
+      '<ol class="cbt-exercise-steps">' + y.steps.map((s) => "<li>" + s + "</li>").join("") + '</ol>' +
+      (y.caution ? '<div class="cbt-exercise-caution">⚠️ ' + y.caution + '</div>' : "") +
+      '<button type="button" class="cbt-done-btn' + (isDone ? " done" : "") + '" data-done-yoga="' + y.id + '">' + (isDone ? "✅ Marked as done" : "Mark as done") + '</button>' +
+      '</div></div>';
+  }).join("");
+
+  el.querySelectorAll("[data-toggle-yoga]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.toggleYoga;
+      if (expandedYoga.has(id)) expandedYoga.delete(id); else expandedYoga.add(id);
+      renderYogaAsanas();
+    });
+  });
+  el.querySelectorAll("[data-done-yoga]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.doneYoga;
+      if (completedYoga.has(id)) completedYoga.delete(id); else completedYoga.add(id);
+      expandedYoga.add(id);
+      renderYogaAsanas();
+    });
+  });
+}
+
+/* ---------------------------------------------------------------
+   Consistency badges — rewards showing up, not how you feel.
+----------------------------------------------------------------*/
+
+const BADGE_TIERS = [
+  { min: 0, emoji: "🌱", name: "Seedling" },
+  { min: 3, emoji: "🥉", name: "Bronze" },
+  { min: 7, emoji: "🥈", name: "Silver" },
+  { min: 14, emoji: "🥇", name: "Gold" },
+  { min: 30, emoji: "💎", name: "Diamond" },
+];
+
+function getBadgeState(count) {
+  let current = BADGE_TIERS[0];
+  let next = null;
+  for (let i = 0; i < BADGE_TIERS.length; i++) {
+    if (count >= BADGE_TIERS[i].min) current = BADGE_TIERS[i];
+    else { next = BADGE_TIERS[i]; break; }
+  }
+  return { current, next };
+}
+
+/* ---------------------------------------------------------------
+   Seed data
+----------------------------------------------------------------*/
+
+let entries = [
+  buildEntry(1, 4, "Feeling okay about placement prep, a bit busy but managing fine.", 7.5, 75),
+  buildEntry(2, 3, "Assignments piling up, feeling a little stressed and tired today.", 6, 63),
+  buildEntry(3, 2, "Really anxious about the hackathon deadline, barely slept, feel overwhelmed.", 5, 38),
+  buildEntry(4, 2, "Still exhausted and stressed, hard to focus, feeling low most of the day.", 4.5, 25),
+];
+
+let queue = [
+  { id: "q1", tag: "Student #0417", severity: "medium", reason: "3-day low wellness streak", when: "2 days ago", status: "Resolved" },
+  { id: "q2", tag: "Student #1032", severity: "high", reason: "Crisis language detected", when: "6 hours ago", status: "Open" },
+];
+
+let wallPosts = [
+  { id: "w1", tag: "Anonymous #7734", text: "Failed a quiz today but reminded myself one bad grade isn't the end of the world. Onwards.", likes: 12 },
+  { id: "w2", tag: "Anonymous #2210", text: "To whoever is pulling an all-nighter right now — you're doing better than you think.", likes: 9 },
+  { id: "w3", tag: "Anonymous #5561", text: "Reached out to a counselor for the first time this week. Genuinely felt lighter after.", likes: 21 },
+];
+
+const COHORT_WEEKLY = [
+  { week: "Wk 1", avg: 64, flagged: 3 },
+  { week: "Wk 2", avg: 61, flagged: 4 },
+  { week: "Wk 3", avg: 58, flagged: 6 },
+  { week: "Wk 4", avg: 55, flagged: 7 },
+  { week: "Wk 5", avg: 52, flagged: 9 },
+  { week: "Wk 6", avg: 57, flagged: 5 },
+];
+
+/* Monthly rollup for institution-level trend reporting — same shape
+   as COHORT_WEEKLY (avg/flagged) so it can reuse the same bar chart.
+   Narrative: a dip around exam months, recovering afterward. */
+const COHORT_MONTHLY = [
+  { week: "Mar", avg: 66, flagged: 12 },
+  { week: "Apr", avg: 63, flagged: 15 },
+  { week: "May", avg: 59, flagged: 19 },
+  { week: "Jun", avg: 54, flagged: 24 },
+  { week: "Jul", avg: 57, flagged: 20 },
+  { week: "Aug", avg: 60, flagged: 17 },
+];
+
+let adminPeriod = "weekly";
+
+const COHORT_WEEKDAY = [
+  { day: "Mon", avg: 60 },
+  { day: "Tue", avg: 58 },
+  { day: "Wed", avg: 51 },
+  { day: "Thu", avg: 55 },
+  { day: "Fri", avg: 63 },
+  { day: "Sat", avg: 69 },
+  { day: "Sun", avg: 47 },
+];
+
+let selectedMood = null;
+let breathTimer = null;
+let breathPhaseIndex = 0;
+let lastBadgeTierName = null;
+
+/* ---------------------------------------------------------------
+   Opening motivational quote
+----------------------------------------------------------------*/
+
+const QUOTES = [
+  "Small steps count. Showing up today is already progress.",
+  "You don't have to have it all figured out to be doing fine.",
+  "Rest is part of the work, not a break from it.",
+  "One hard day doesn't erase all the good ones before it.",
+  "Ask for help before you need it, not after.",
+  "Progress over perfection — every single day.",
+  "You're allowed to go slow. You're not allowed to give up.",
+  "Your worth isn't measured by your output today.",
+  "Breathe. You've handled hard days before, and you'll handle this one too.",
+  "Check in with yourself the way you'd check in on a friend.",
+  "Consistency beats intensity — one honest check-in a day is enough.",
+  "It's okay to not be okay. It's not okay to hide it.",
+  "You are not behind. You are exactly where your journey needs you to be.",
+  "A tired mind still deserves patience, especially your own.",
+  "The fact that you showed up today already says something good about you.",
+  "Struggling silently helps no one — least of all you.",
+  "Growth isn't loud. Some of your best days look quiet from the outside.",
+  "Today doesn't have to be perfect. It just has to be honest.",
+  "You've survived every hard day so far. That's a perfect record.",
+  "Taking care of your mind is not a detour from success — it's the road.",
+];
+
+function getRandomIndex(max) {
+  if (window.crypto && window.crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    window.crypto.getRandomValues(arr);
+    return arr[0] % max;
+  }
+  return Math.floor(Math.random() * max);
+}
+
+function renderQuote() {
+  const el = document.getElementById("quoteBanner");
+  const quote = QUOTES[getRandomIndex(QUOTES.length)];
+  el.innerHTML = '<span class="quote-emoji">✨</span><p class="quote-text">' + quote + '</p>';
+}
+
+/* ---------------------------------------------------------------
+   Tiny inline SVG chart helpers
+----------------------------------------------------------------*/
+
+function buildAreaChart(data) {
+  const w = 640, h = 200, padL = 30, padR = 12, padT = 10, padB = 24;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const n = data.length;
+  const xFor = (i) => padL + (n === 1 ? innerW / 2 : (innerW * i) / (n - 1));
+  const yFor = (v) => padT + innerH - (v / 100) * innerH;
+
+  let linePts = data.map((d, i) => xFor(i) + "," + yFor(d.wellness)).join(" ");
+  let areaPts = linePts + " " + xFor(n - 1) + "," + (padT + innerH) + " " + xFor(0) + "," + (padT + innerH);
+
+  let grid = "";
+  [0, 25, 50, 75, 100].forEach((v) => {
+    const y = yFor(v);
+    grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#E7E8DC" stroke-width="1"/>';
+    grid += '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" font-size="10" fill="#5B6B5E" text-anchor="end" font-family="Inter, sans-serif">' + v + '</text>';
+  });
+
+  let labels = "";
+  data.forEach((d, i) => {
+    labels += '<text x="' + xFor(i) + '" y="' + (h - 6) + '" font-size="10" fill="#5B6B5E" text-anchor="middle" font-family="Inter, sans-serif">' + d.day.replace("Day ", "D") + '</text>';
+  });
+
+  let dots = "";
+  data.forEach((d, i) => {
+    dots += '<circle cx="' + xFor(i) + '" cy="' + yFor(d.wellness) + '" r="3.2" fill="#52796F"/>';
+  });
+
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="wellFill" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#52796F" stop-opacity="0.35"/>' +
+    '<stop offset="100%" stop-color="#52796F" stop-opacity="0.02"/></linearGradient></defs>' +
+    grid +
+    '<polygon points="' + areaPts + '" fill="url(#wellFill)"/>' +
+    '<polyline points="' + linePts + '" fill="none" stroke="#52796F" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    dots + labels +
+    '</svg>';
+}
+
+function buildBarChart(data) {
+  const w = 640, h = 190, padL = 30, padR = 12, padT = 10, padB = 24;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const n = data.length;
+  const bw = (innerW / n) * 0.55;
+  const gap = (innerW / n) * 0.45;
+
+  let grid = "";
+  [0, 25, 50, 75, 100].forEach((v) => {
+    const y = padT + innerH - (v / 100) * innerH;
+    grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#E7E8DC" stroke-width="1"/>';
+    grid += '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" font-size="10" fill="#5B6B5E" text-anchor="end" font-family="Inter, sans-serif">' + v + '</text>';
+  });
+
+  let bars = "";
+  data.forEach((d, i) => {
+    const x = padL + i * (innerW / n) + gap / 2;
+    const barH = (d.avg / 100) * innerH;
+    const y = padT + innerH - barH;
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="5" fill="#A66B3E"/>';
+    bars += '<text x="' + (x + bw / 2) + '" y="' + (h - 6) + '" font-size="10" fill="#5B6B5E" text-anchor="middle" font-family="Inter, sans-serif">' + d.week + '</text>';
+  });
+
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + grid + bars + '</svg>';
+}
+
+function sleepBarColor(h) {
+  if (h < 6) return "#A83E2C";
+  if (h > 9) return "#C98A2E";
+  return "#52796F";
+}
+
+function buildSleepChart(data) {
+  const w = 640, h = 200, padL = 30, padR = 12, padT = 10, padB = 24;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const n = data.length;
+  const bw = (innerW / n) * 0.5;
+  const gap = (innerW / n) * 0.5;
+  const maxH = 12;
+
+  let grid = "";
+  [0, 3, 6, 9, 12].forEach((v) => {
+    const y = padT + innerH - (v / maxH) * innerH;
+    grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#E7E8DC" stroke-width="1"/>';
+    grid += '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" font-size="10" fill="#5B6B5E" text-anchor="end" font-family="Inter, sans-serif">' + v + '</text>';
+  });
+
+  let bars = "";
+  data.forEach((d, i) => {
+    const x = padL + i * (innerW / n) + gap / 2;
+    const barH = (d.sleepHours / maxH) * innerH;
+    const y = padT + innerH - barH;
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="5" fill="' + sleepBarColor(d.sleepHours) + '"/>';
+    bars += '<text x="' + (x + bw / 2) + '" y="' + (h - 6) + '" font-size="10" fill="#5B6B5E" text-anchor="middle" font-family="Inter, sans-serif">' + d.day.replace("Day ", "D") + '</text>';
+  });
+
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + grid + bars + '</svg>';
+}
+
+function weekdayColor(v) {
+  if (v < 55) return "#A83E2C";
+  if (v < 62) return "#C98A2E";
+  return "#52796F";
+}
+
+function buildWeekdayChart(data) {
+  const w = 640, h = 170, padL = 30, padR = 12, padT = 10, padB = 22;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const n = data.length;
+  const bw = (innerW / n) * 0.55;
+  const gap = (innerW / n) * 0.45;
+
+  let grid = "";
+  [0, 25, 50, 75, 100].forEach((v) => {
+    const y = padT + innerH - (v / 100) * innerH;
+    grid += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="#E7E8DC" stroke-width="1"/>';
+  });
+
+  let bars = "";
+  data.forEach((d, i) => {
+    const x = padL + i * (innerW / n) + gap / 2;
+    const barH = (d.avg / 100) * innerH;
+    const y = padT + innerH - barH;
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="5" fill="' + weekdayColor(d.avg) + '"/>';
+    bars += '<text x="' + (x + bw / 2) + '" y="' + (h - 6) + '" font-size="10" fill="#5B6B5E" text-anchor="middle" font-family="Inter, sans-serif">' + d.day + '</text>';
+  });
+
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + grid + bars + '</svg>';
+}
+
+/* ---------------------------------------------------------------
+   Confetti — small celebratory burst when a badge tier is unlocked
+----------------------------------------------------------------*/
+
+function burstConfetti(originEl) {
+  if (!originEl) return;
+  const rect = originEl.getBoundingClientRect();
+  const emojis = ["🎉", "✨", "🌟", "💚", "🎊"];
+  for (let i = 0; i < 14; i++) {
+    const span = document.createElement("span");
+    span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    span.className = "confetti-piece";
+    span.style.left = (rect.left + rect.width / 2) + "px";
+    span.style.top = (rect.top + rect.height / 2) + "px";
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 60;
+    span.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+    span.style.setProperty("--dy", (Math.sin(angle) * dist - 40) + "px");
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 900);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Rendering
+----------------------------------------------------------------*/
+
+function renderMoodGrid() {
+  const el = document.getElementById("moodGrid");
+  el.innerHTML = MOODS.map((m) =>
+    '<button type="button" class="mood-btn' + (selectedMood === m.value ? " selected" : "") + '" data-mood="' + m.value + '">' +
+    '<span class="mood-emoji">' + MOOD_EMOJI[m.value] + '</span><span class="mood-label">' + m.label + '</span></button>'
+  ).join("");
+  el.querySelectorAll(".mood-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedMood = Number(btn.dataset.mood);
+      renderMoodGrid();
+    });
+  });
+}
+
+function updateSleepPreview() {
+  const slider = document.getElementById("sleepSlider");
+  const valueEl = document.getElementById("sleepValue");
+  const h = Number(slider.value);
+  valueEl.innerHTML = '<span class="sleep-emoji-big">' + sleepEmoji(h) + '</span> ' + h.toFixed(1) + ' h';
+}
+
+function renderBadge() {
+  const el = document.getElementById("badgeCard");
+  const count = entries.length;
+  const { current, next } = getBadgeState(count);
+
+  if (lastBadgeTierName !== null && current.name !== lastBadgeTierName) {
+    burstConfetti(el);
+  }
+  lastBadgeTierName = current.name;
+
+  let progressHtml = "";
+  if (next) {
+    const prevMin = current.min;
+    const pct = Math.min(100, Math.round(((count - prevMin) / (next.min - prevMin)) * 100));
+    const remaining = next.min - count;
+    progressHtml =
+      '<div class="badge-progress-track"><div class="badge-progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="badge-progress-label">' + remaining + ' more check-in' + (remaining === 1 ? "" : "s") + ' to ' + next.emoji + ' ' + next.name + '</div>';
+  } else {
+    progressHtml = '<div class="badge-progress-label">Highest tier reached — amazing consistency! 🎉</div>';
+  }
+  el.innerHTML =
+    '<div class="badge-row"><span class="badge-emoji-big">' + current.emoji + '</span>' +
+    '<div><div class="badge-name">' + current.name + ' · ' + count + ' check-in' + (count === 1 ? "" : "s") + '</div>' + progressHtml + '</div></div>';
+}
+
+function computeStreak() {
+  let s = 0;
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (entries[i].wellness < 40) s++; else break;
+  }
+  return s;
+}
+
+function computeShortSleepStreak() {
+  let s = 0;
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (entries[i].sleepHours < 6) s++; else break;
+  }
+  return s;
+}
+
+function renderStreakPill() {
+  const s = computeStreak();
+  document.getElementById("streakPill").textContent = s > 0 ? s + "-day low streak" : "No active streak";
+}
+
+function renderInsight() {
+  const el = document.getElementById("insightCard");
+  const low = entries.filter((e) => e.sleepHours < 6);
+  const ok = entries.filter((e) => e.sleepHours >= 6);
+  if (low.length === 0 || ok.length === 0) {
+    el.innerHTML = '<div class="insight-title">🔍 Your signals</div><p class="section-sub" style="margin:0;">Log a few more check-ins across different sleep amounts to unlock a personal pattern here.</p>';
+    return;
+  }
+  const lowAvg = Math.round(low.reduce((s, e) => s + e.wellness, 0) / low.length);
+  const okAvg = Math.round(ok.reduce((s, e) => s + e.wellness, 0) / ok.length);
+  const diff = okAvg - lowAvg;
+  const sentence = diff > 0
+    ? "On nights with under 6h sleep, your wellness score runs about " + diff + " points lower than nights with 6h or more."
+    : "Your wellness score doesn't show a strong link to sleep length yet — mood and journaling seem to matter more for you right now.";
+  el.innerHTML =
+    '<div class="insight-title">🔍 Your signals</div>' +
+    '<p class="cbt-line" style="margin:0 0 12px;">' + sentence + '</p>' +
+    '<div class="insight-bar-row"><span class="insight-bar-label">Under 6h sleep</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:' + lowAvg + '%; background:#A83E2C;"></div></div><span class="insight-bar-value">' + lowAvg + '</span></div>' +
+    '<div class="insight-bar-row"><span class="insight-bar-label">6h+ sleep</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:' + okAvg + '%; background:#52796F;"></div></div><span class="insight-bar-value">' + okAvg + '</span></div>';
+}
+
+function renderTrends() {
+  document.getElementById("areaChartWrap").innerHTML = buildAreaChart(entries);
+  document.getElementById("statTotal").textContent = entries.length;
+  document.getElementById("statLatest").textContent = entries[entries.length - 1] ? entries[entries.length - 1].wellness : "—";
+  document.getElementById("statStreak").textContent = computeStreak();
+  renderInsight();
+}
+
+function renderSleep() {
+  document.getElementById("sleepChartWrap").innerHTML = buildSleepChart(entries);
+  const avg = entries.reduce((sum, e) => sum + e.sleepHours, 0) / entries.length;
+  document.getElementById("statAvgSleep").textContent = avg.toFixed(1) + "h";
+  const last = entries[entries.length - 1];
+  document.getElementById("statLastSleep").textContent = last ? sleepEmoji(last.sleepHours) + " " + last.sleepHours.toFixed(1) + "h" : "—";
+  document.getElementById("statShortStreak").textContent = computeShortSleepStreak();
+}
+
+function renderQueue() {
+  const el = document.getElementById("queueList");
+  el.innerHTML = queue.map((q) => {
+    const icon = q.status === "Open"
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    return '<div class="queue-item">' +
+      '<div><div style="display:flex;align-items:center;gap:8px;">' +
+      '<span class="badge badge-' + q.severity + '">' + q.severity + '</span>' +
+      '<strong style="font-size:13.5px;">' + q.tag + '</strong></div>' +
+      '<div class="queue-meta">' + q.reason + ' · ' + q.when + '</div></div>' +
+      '<button class="status-btn" data-id="' + q.id + '">' + icon + q.status + '</button></div>';
+  }).join("");
+  el.querySelectorAll(".status-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      queue = queue.map((q) => q.id === id ? { ...q, status: q.status === "Open" ? "Resolved" : "Open" } : q);
+      renderQueue();
+    });
+  });
+}
+
+function renderWall() {
+  const el = document.getElementById("wallList");
+  el.innerHTML = wallPosts.map((p) =>
+    '<div class="wall-post"><div class="wall-post-head"><strong>' + p.tag + '</strong>' +
+    '<button class="like-btn" data-id="' + p.id + '">🤍 <span>' + p.likes + '</span></button></div>' +
+    '<p class="wall-post-text">' + p.text + '</p></div>'
+  ).join("");
+  el.querySelectorAll(".like-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      wallPosts = wallPosts.map((p) => p.id === id ? { ...p, likes: p.likes + 1 } : p);
+      renderWall();
+    });
+  });
+}
+
+function submitWallPost() {
+  const textEl = document.getElementById("wallText");
+  const noticeEl = document.getElementById("wallNotice");
+  const text = textEl.value.trim();
+
+  if (!text) {
+    noticeEl.className = "error-text";
+    noticeEl.textContent = "Write a line before posting.";
+    return;
+  }
+
+  if (detectCrisis(text)) {
+    noticeEl.className = "wall-crisis-notice";
+    noticeEl.innerHTML = "<b>This wasn't posted publicly.</b> What you wrote sounds heavy, and the wall isn't the right place to carry this alone. Please reach out — KIRAN: 1800-599-0019 · Tele MANAS: 14416.";
+    textEl.value = "";
+    return;
+  }
+
+  noticeEl.className = "error-text";
+  noticeEl.textContent = "";
+  wallPosts = [{ id: "w" + Date.now(), tag: "Anonymous #" + Math.floor(1000 + Math.random() * 9000), text, likes: 0 }, ...wallPosts];
+  textEl.value = "";
+  renderWall();
+}
+
+function renderAdmin() {
+  const data = adminPeriod === "weekly" ? COHORT_WEEKLY : COHORT_MONTHLY;
+  const latest = data[data.length - 1];
+  document.getElementById("barChartWrap").innerHTML = buildBarChart(data);
+  document.getElementById("statFlagged").textContent = latest.flagged;
+  document.getElementById("statFlaggedLabel").textContent = adminPeriod === "weekly" ? "Flagged this week" : "Flagged this month";
+  document.getElementById("statCohortAvg").textContent = latest.avg;
+  document.getElementById("cohortTrendTitle").textContent = adminPeriod === "weekly" ? "Weekly trend" : "Monthly trend";
+  document.querySelectorAll(".period-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.period === adminPeriod);
+  });
+
+  document.getElementById("weekdayChartWrap").innerHTML = buildWeekdayChart(COHORT_WEEKDAY);
+  const lowest = COHORT_WEEKDAY.reduce((a, b) => (b.avg < a.avg ? b : a));
+  document.getElementById("weekdayCallout").textContent = "Lowest average: " + lowest.day + " (" + lowest.avg + ") — consider proactive outreach or lighter scheduling around this day.";
+}
+
+function renderResult(result) {
+  const el = document.getElementById("resultCard");
+  if (!result) { el.innerHTML = ""; return; }
+  const cls = result.escalated ? (result.severity === "high" ? "result-high" : "result-medium") : "result-ok";
+  const headIcon = result.escalated
+    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="' + (result.severity === "high" ? "#A83E2C" : "#8A5A0F") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>'
+    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3F6A4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  const sleepLine = '<div class="cbt-line" style="margin-top:4px;">' + sleepEmoji(result.sleepHours) + ' Sleep logged: ' + result.sleepHours.toFixed(1) + ' h</div>';
+  const quizLine = '<div class="cbt-line" style="margin-top:2px;">📋 Pulse check: ' + result.quizPositiveCount + '/' + QUIZ_QUESTIONS.length + ' positive signals</div>';
+  const recommended = recommendExerciseForMood(result.mood);
+  const exerciseLine = '<div class="cbt-toolkit-link"><button type="button" class="btn-secondary" data-goto-exercise="' + recommended.id + '">🧠 Try: ' + recommended.icon + ' ' + recommended.title + '</button></div>';
+
+  let body = "";
+  if (result.escalated) {
+    body = '<div class="cbt-line">A counselor has been notified — this isn\'t a diagnosis, just an early flag so someone can check in with you.</div>' +
+      '<div class="cbt-line" style="margin-top:6px;"><b>Right now:</b> ' + result.cbt + '</div>' +
+      sleepLine + quizLine + exerciseLine +
+      '<div class="crisis-box"><b>If things feel urgent:</b> KIRAN Mental Health Helpline — 1800-599-0019 (24x7, toll-free, multilingual), or Tele MANAS — 14416. If you\'re in immediate danger, please reach a trusted person or emergency services right away.</div>';
+  } else {
+    body = '<div class="cbt-line">' + result.cbt + '</div>' + sleepLine + quizLine + exerciseLine;
+  }
+
+  el.innerHTML = '<div class="result-card ' + cls + '">' +
+    '<div class="result-header">' + headIcon + (result.escalated ? "Flagged for extra support" : "Check-in logged ✅") + '</div>' +
+    '<div class="score-mono">Wellness score: ' + result.wellness + '/100</div>' + body + '</div>';
+
+  el.querySelectorAll("[data-goto-exercise]").forEach((btn) => {
+    btn.addEventListener("click", () => goToExercise(btn.dataset.gotoExercise));
+  });
+}
+
+/* ---------------------------------------------------------------
+   Quick Calm — guided box-breathing widget
+----------------------------------------------------------------*/
+
+const BREATH_PHASES = [
+  { label: "Breathe in…", scale: true, duration: 4000 },
+  { label: "Hold", scale: true, duration: 4000 },
+  { label: "Breathe out…", scale: false, duration: 4000 },
+  { label: "Hold", scale: false, duration: 4000 },
+];
+
+function runBreathPhase() {
+  const circle = document.getElementById("breathCircle");
+  const label = document.getElementById("breathLabel");
+  if (!circle || !label) return;
+  const phase = BREATH_PHASES[breathPhaseIndex % BREATH_PHASES.length];
+  label.textContent = phase.label;
+  circle.classList.toggle("inhale", phase.scale);
+  breathPhaseIndex++;
+  breathTimer = setTimeout(runBreathPhase, phase.duration);
+}
+
+function startBreathing() {
+  stopBreathing();
+  breathPhaseIndex = 0;
+  const btn = document.getElementById("breathStartBtn");
+  if (btn) btn.textContent = "Stop";
+  runBreathPhase();
+}
+
+function stopBreathing() {
+  if (breathTimer) clearTimeout(breathTimer);
+  breathTimer = null;
+  breathPhaseIndex = 0;
+  const circle = document.getElementById("breathCircle");
+  const label = document.getElementById("breathLabel");
+  if (circle) circle.classList.remove("inhale");
+  if (label) label.textContent = "Ready";
+  const btn = document.getElementById("breathStartBtn");
+  if (btn) btn.textContent = "Start";
+}
+
+function closeCalmModal() {
+  document.getElementById("calmModalOverlay").classList.remove("open");
+  stopBreathing();
+}
+
+/* ---------------------------------------------------------------
+   Voice journaling — transcribes speech straight into the journal
+   textarea using the browser's built-in speech recognition, so it
+   flows through the exact same sentiment → wellness → escalation
+   pipeline as typed text. No audio is ever uploaded or stored —
+   transcription happens entirely on-device in the browser.
+----------------------------------------------------------------*/
+
+let recognition = null;
+let isRecording = false;
+
+function initSpeechRecognition() {
+  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognitionCtor) return null;
+  const r = new SpeechRecognitionCtor();
+  r.continuous = true;
+  r.interimResults = true;
+  r.lang = "en-IN";
+  return r;
+}
+
+function setupVoiceJournal() {
+  const btn = document.getElementById("voiceBtn");
+  const statusEl = document.getElementById("voiceStatus");
+  const textEl = document.getElementById("checkinText");
+
+  recognition = initSpeechRecognition();
+  if (!recognition) {
+    btn.disabled = true;
+    btn.innerHTML = "🎙️ Voice journal (not supported in this browser)";
+    statusEl.textContent = "Try Chrome or Edge for voice input — typing works everywhere.";
+    return;
+  }
+
+  let baseText = "";
+  let finalTranscript = "";
+
+  recognition.onstart = () => {
+    isRecording = true;
+    baseText = textEl.value.trim() ? textEl.value.trim() + " " : "";
+    finalTranscript = "";
+    btn.classList.add("recording");
+    btn.innerHTML = '<span class="voice-dot"></span> Listening… tap to stop';
+    statusEl.textContent = "";
+  };
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript + " ";
+      } else {
+        interim += transcript;
+      }
+    }
+    textEl.value = (baseText + finalTranscript + interim).trim();
+    checkLiveCrisisFlag();
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      statusEl.textContent = "Microphone access was blocked — check your browser's site permissions.";
+    } else if (event.error === "no-speech") {
+      statusEl.textContent = "Didn't catch that — tap the mic and try again.";
+    } else {
+      statusEl.textContent = "Voice input hit a snag — you can still type below.";
+    }
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    btn.classList.remove("recording");
+    btn.innerHTML = '<span class="voice-mic">🎙️</span> Record voice journal';
+  };
+
+  btn.addEventListener("click", () => {
+    if (isRecording) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+    } catch (err) {
+      /* fires if start() is called again before the previous session
+         fully closed — safe to ignore, user can just tap again */
+    }
+  });
+}
+
+/* ---------------------------------------------------------------
+   Actions
+----------------------------------------------------------------*/
+
+function submitCheckin() {
+  const textEl = document.getElementById("checkinText");
+  const errorEl = document.getElementById("checkinError");
+  const sleepSlider = document.getElementById("sleepSlider");
+  const text = textEl.value;
+  const sleepHours = Number(sleepSlider.value);
+
+  if (!selectedMood) { errorEl.textContent = "Pick a mood first."; return; }
+  if (!isQuizComplete()) { errorEl.textContent = "Answer all " + QUIZ_QUESTIONS.length + " quick yes/no questions above."; return; }
+  if (!text.trim()) { errorEl.textContent = "Add a short note about your day."; return; }
+  errorEl.textContent = "";
+
+  const sentiment = analyzeSentiment(text);
+  const sleepScore = sleepScoreFromHours(sleepHours);
+  const quizScore = computeQuizScore();
+  const quizPositiveCount = QUIZ_QUESTIONS.filter((q) => quizAnswers[q.id] === q.positiveAnswer).length;
+  const wellness = computeWellness(selectedMood, sentiment, sleepScore, quizScore);
+  const crisis = detectCrisis(text);
+  const dayNum = entries.length + 1;
+  const newEntry = { id: dayNum, day: "Day " + dayNum, mood: selectedMood, text, sentiment, sleepHours, sleepScore, quizScore, wellness, crisis };
+
+  const recent3 = [...entries, newEntry].slice(-3);
+  const streakFlag = recent3.length === 3 && recent3.every((e) => e.wellness < 40);
+  const escalated = crisis || streakFlag;
+  const severity = crisis ? "high" : streakFlag ? "medium" : null;
+
+  entries = [...entries, newEntry];
+
+  if (escalated) {
+    queue = [{
+      id: "q" + (queue.length + 1) + "-" + Date.now(),
+      tag: "Student #" + Math.floor(1000 + Math.random() * 9000),
+      severity,
+      reason: crisis ? "Crisis language detected" : "3-day low wellness streak",
+      when: "Just now",
+      status: "Open",
+    }, ...queue];
+  }
+
+  renderResult({ wellness, escalated, severity, sleepHours, quizPositiveCount, mood: selectedMood, cbt: pickCBT(selectedMood) });
+  renderBadge();
+  renderStreakPill();
+  renderTrends();
+  renderSleep();
+  renderQueue();
+
+  textEl.value = "";
+  checkLiveCrisisFlag();
+  selectedMood = null;
+  renderMoodGrid();
+  sleepSlider.value = "7";
+  updateSleepPreview();
+  resetQuiz();
+}
+
+/* ---------------------------------------------------------------
+   Tabs
+----------------------------------------------------------------*/
+
+function switchTab(id) {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === id));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + id));
+}
+
+document.querySelectorAll(".tab").forEach((t) => {
+  t.addEventListener("click", () => switchTab(t.dataset.tab));
+});
+
+document.getElementById("submitBtn").addEventListener("click", submitCheckin);
+document.querySelectorAll(".period-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    adminPeriod = btn.dataset.period;
+    renderAdmin();
+  });
+});
+document.getElementById("quizSubmitBtn").addEventListener("click", submitQuiz);
+document.getElementById("sleepSlider").addEventListener("input", updateSleepPreview);
+document.getElementById("checkinText").addEventListener("input", checkLiveCrisisFlag);
+document.getElementById("wallSubmitBtn").addEventListener("click", submitWallPost);
+
+document.getElementById("fabCalm").addEventListener("click", () => {
+  document.getElementById("calmModalOverlay").classList.add("open");
+});
+document.getElementById("calmModalClose").addEventListener("click", closeCalmModal);
+document.getElementById("calmModalOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "calmModalOverlay") closeCalmModal();
+});
+document.getElementById("breathStartBtn").addEventListener("click", () => {
+  if (breathTimer) stopBreathing(); else startBreathing();
+});
+
+/* ---------------------------------------------------------------
+   Init
+----------------------------------------------------------------*/
+
+renderQuote();
+renderMoodGrid();
+renderQuizQuestions();
+updateSleepPreview();
+setupVoiceJournal();
+renderBadge();
+renderStreakPill();
+renderTrends();
+renderSleep();
+renderCbtToolkit();
+renderYogaAsanas();
+renderWall();
+renderQueue();
+renderAdmin();
+</script>
+</body>
+</html>
